@@ -2,7 +2,7 @@
  "name": "architecture",
  "title": "shift-manage インフラ構成",
  "subtitle": "TanStack Start を Cloudflare Worker + D1 で動かし、GitHub でログインする構成",
- "width": 1700,
+ "width": 1300,
  "height": 700,
  "groups": [
   {
@@ -106,15 +106,13 @@
   {
    "from": "user",
    "to": "worker",
-   "label": "HTTPS",
-   "step": 1
+   "label": "HTTPS"
   },
   {
    "from": "worker",
    "to": "gh",
    "both": true,
-   "label": "GitHub OAuth",
-   "step": 2
+   "label": "GitHub OAuth"
   },
   {
    "from": "worker",
@@ -132,11 +130,6 @@
     ]
    ],
    "label": "Drizzle (binding: DB)",
-   "step": 3,
-   "badgeAt": [
-    375,
-    450
-   ],
    "fromAt": [
     1,
     0.85
@@ -158,8 +151,7 @@
     ]
    ],
    "dashed": true,
-   "label": "実行時に注入",
-   "step": 4
+   "label": "実行時に注入"
   },
   {
    "from": "actions",
@@ -181,12 +173,7 @@
     ]
    ],
    "dashed": true,
-   "label": "cf deploy",
-   "step": 5,
-   "badgeAt": [
-    925,
-    196
-   ]
+   "label": "cf deploy"
   },
   {
    "from": "actions",
@@ -208,12 +195,7 @@
     ]
    ],
    "dashed": true,
-   "label": "D1 migrations apply",
-   "step": 6,
-   "badgeAt": [
-    912,
-    262
-   ]
+   "label": "D1 migrations apply"
   },
   {
    "from": "dependabot",
@@ -227,8 +209,7 @@
     ]
    ],
    "dashed": true,
-   "label": "更新 PR",
-   "step": 7
+   "label": "更新 PR"
   },
   {
    "from": "actions",
@@ -245,47 +226,7 @@
      328
     ]
    ],
-   "label": "bun install",
-   "step": 8
+   "label": "bun install"
   }
- ],
- "legend": {
-  "x": 1330,
-  "steps": [
-   [
-    1,
-    "ブラウザからアクセス|HTTPS で Worker が SSR。未ログインは /login へ"
-   ],
-   [
-    2,
-    "GitHub OAuth でログイン|Better Auth が処理 (/api/auth/*)"
-   ],
-   [
-    3,
-    "データの読み書き|Drizzle ORM 経由で D1 (binding: DB)"
-   ],
-   [
-    4,
-    "シークレットを注入|AUTH / GitHub キーを実行時に Worker へ"
-   ],
-   [
-    5,
-    "アプリをデプロイ|GitHub Actions が cf deploy (手動)"
-   ],
-   [
-    6,
-    "DB マイグレーション|デプロイ前に D1 へ migrations apply"
-   ],
-   [
-    7,
-    "Actions を更新|Dependabot の PR。major 以外は auto-merge"
-   ],
-   [
-    8,
-    "依存を取得|bunfig.toml のレジストリ経由で Takumi Guard"
-   ]
-  ],
-  "solid": "アプリの通信・処理",
-  "dashed": "デプロイ・設定・更新"
- }
+ ]
 }
