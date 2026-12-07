@@ -1,0 +1,3 @@
+[install]
+# Takumi Guard (Flatt Security) registry: blocks known-malicious packages.
+registry = "https://npm.flatt.tech/"
