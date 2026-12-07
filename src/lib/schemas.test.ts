@@ -289,6 +289,52 @@ describe("EventInputSchema", () => {
 	});
 });
 
+const event = (startAt: string, endAt: string, kind = "shift") => ({
+	kind,
+	title: "",
+	startAt,
+	endAt,
+	jobId: kind === "shift" ? "job_a" : null,
+	actualBreakMinutes: null,
+	note: "",
+});
+
+describe("input limits", () => {
+	it("caps how long a shift or another event can be", () => {
+		const start = "2026-03-01T00:00:00.000Z";
+		const ev = (end: string, kind?: string) => event(start, end, kind);
+		expect(ok(EventInputSchema, ev("2026-03-03T00:00:00.000Z"))).toBe(true);
+		expect(ok(EventInputSchema, ev("2026-03-03T00:01:00.000Z"))).toBe(false);
+		expect(ok(EventInputSchema, ev("2026-04-01T00:00:00.000Z", "other"))).toBe(
+			true,
+		);
+		expect(ok(EventInputSchema, ev("2026-04-01T00:01:00.000Z", "other"))).toBe(
+			false,
+		);
+		expect(
+			ok(
+				EventInputSchema,
+				event("0001-01-01T00:00:00.000Z", "9999-12-31T00:00:00.000Z"),
+			),
+		).toBe(false);
+	});
+
+	it("stores timestamps in UTC form", () => {
+		const r = v.safeParse(
+			EventInputSchema,
+			event("2026-03-10T10:00:00+09:00", "2026-03-10T16:00:00+09:00"),
+		);
+		expect(r.success && r.output.startAt).toBe("2026-03-10T01:00:00.000Z");
+	});
+
+	it("rejects non-hex colours, fractional wages and duplicate hour rows", () => {
+		expect(ok(JobInputSchema, job({ color: "url(https://x)" }))).toBe(false);
+		expect(ok(JobInputSchema, job({ hourlyWage: 1000.5 }))).toBe(false);
+		const row = hoursRow({})[0];
+		expect(ok(JobInputSchema, job({ businessHours: [row, row] }))).toBe(false);
+	});
+});
+
 describe("IdSchema", () => {
 	it("requires a non-empty id", () => {
 		expect(ok(IdSchema, { id: "x" })).toBe(true);

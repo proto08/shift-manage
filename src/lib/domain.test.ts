@@ -384,6 +384,12 @@ describe("calcShiftPay", () => {
 		);
 	});
 
+	it("bounds the night-time loop for absurdly long stored shifts", () => {
+		const p = pay(at(2026, 1, 1), at(2900, 1, 1));
+		// only about 35 calendar days (7 night hours each) are scanned
+		expect(p.nightMinutes).toBeLessThanOrEqual(35 * 7 * 60);
+	});
+
 	it("floors fractional yen per shift", () => {
 		expect(
 			pay(

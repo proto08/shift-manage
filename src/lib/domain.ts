@@ -204,7 +204,9 @@ function calcNightMinutes(start: Date, end: Date, job: Job) {
 	if (ns === ne) return 0;
 	let total = 0;
 	const day = startOfDay(addDays(start, -1));
-	const endDay = startOfDay(addDays(end, 1));
+	// Rows saved before the duration limit must not be able to hang the page.
+	const lastDay = addDays(start, 32);
+	const endDay = startOfDay(addDays(end < lastDay ? end : lastDay, 1));
 	for (let d = new Date(day); d <= endDay; d = addDays(d, 1)) {
 		const base = startOfDay(d);
 		const at = (mins: number) =>
