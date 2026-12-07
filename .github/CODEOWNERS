@@ -1,0 +1,3 @@
+# Changed lock entries are the code that will run in CI: require review.
+/.github/workflows/actions.lock @proto08
+/.github/workflows/ @proto08

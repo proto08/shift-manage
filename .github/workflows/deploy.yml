@@ -1,0 +1,37 @@
+name: Deploy
+
+# Manual for now: run it from the Actions tab once the production D1 exists
+# and the secrets/variables below are set.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # Create a "production" environment (Settings > Environments) and add
+    # required reviewers if you want an approval gate before deploying.
+    environment: production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      D1_DATABASE_ID: ${{ vars.D1_DATABASE_ID }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22 # cf needs Node 22+
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bun run test
+      - name: Apply D1 migrations (remote)
+        run: bunx cf d1 migrations apply "$D1_DATABASE_ID" --dir drizzle
+      - name: Deploy Worker
+        run: bunx cf deploy
