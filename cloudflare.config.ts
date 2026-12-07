@@ -1,0 +1,20 @@
+import { bindings, defineConfig } from "cf/config";
+
+export default defineConfig({
+	worker: {
+		name: "shift-manage",
+		compatibilityDate: "2025-09-02",
+		compatibilityFlags: ["nodejs_compat"],
+		entrypoint: "@tanstack/react-start/server-entry",
+		env: {
+			DB: bindings.d1({
+				name: "shift-manage",
+				id: "24aea874-b9b8-47dc-93a3-5c578e351d3f",
+			}),
+			BETTER_AUTH_URL: bindings.secret(),
+			BETTER_AUTH_SECRET: bindings.secret(),
+			GITHUB_CLIENT_ID: bindings.secret(),
+			GITHUB_CLIENT_SECRET: bindings.secret(),
+		},
+	},
+});
