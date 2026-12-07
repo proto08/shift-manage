@@ -70,7 +70,11 @@ export const events = sqliteTable(
 		actualBreakMinutes: integer("actual_break_minutes"),
 		note: text("note").notNull().default(""),
 	},
-	(t) => [index("events_user_start_idx").on(t.userId, t.startAt)],
+	(t) => [
+		index("events_user_start_idx").on(t.userId, t.startAt),
+		// Used when deleting a job cascades to its shifts.
+		index("events_job_idx").on(t.jobId),
+	],
 );
 
 export const walls = sqliteTable(

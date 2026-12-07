@@ -8,6 +8,13 @@
 			"when": 1796607877163,
 			"tag": "0000_pretty_corsair",
 			"breakpoints": true
+		},
+		{
+			"idx": 1,
+			"version": "6",
+			"when": 1796637910679,
+			"tag": "0001_far_jamie_braddock",
+			"breakpoints": true
 		}
 	]
 }
