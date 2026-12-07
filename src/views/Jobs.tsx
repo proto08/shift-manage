@@ -3,6 +3,7 @@ import { useState } from "react";
 import * as v from "valibot";
 import { dayOptions, InputField, SelectField } from "#/components/form-fields";
 import { onActivateKey } from "#/lib/a11y";
+import { errorMessage } from "#/lib/errors";
 import { useApp } from "#/lib/app-context";
 import {
 	type BusinessHoursRow,
@@ -99,7 +100,7 @@ function JobForm({ job }: { job: Job | null }) {
 				setUi({ selectedJobId: id });
 				toast("バイトを保存しました");
 			} catch (err) {
-				setError(err instanceof Error ? err.message : "保存に失敗しました");
+				setError(errorMessage(err, "保存に失敗しました"));
 			}
 		},
 	});
@@ -160,10 +161,14 @@ function JobForm({ job }: { job: Job | null }) {
 							)
 						)
 							return;
-						await deleteJob({ data: { id: job.id } });
-						await refresh();
-						setUi({ selectedJobId: undefined });
-						toast("バイトを削除しました");
+						try {
+							await deleteJob({ data: { id: job.id } });
+							await refresh();
+							setUi({ selectedJobId: undefined });
+							toast("バイトを削除しました");
+						} catch (err) {
+							toast(errorMessage(err, "削除に失敗しました"));
+						}
 					}}
 				>
 					削除

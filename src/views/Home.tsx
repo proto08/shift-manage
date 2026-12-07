@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { RecCard, StatCard, WallItem } from "#/components/common";
 import { onActivateKey } from "#/lib/a11y";
 import { useApp } from "#/lib/app-context";
@@ -24,9 +24,9 @@ export function Home() {
 	const upcoming = allShiftEnriched(data)
 		.filter((x) => new Date(x.event.endAt) >= now)
 		.slice(0, 5);
-	const recs = generateRecommendations(data, now, addDays(now, 14), "").slice(
-		0,
-		3,
+	const recs = useMemo(
+		() => generateRecommendations(data, now, addDays(now, 14), "").slice(0, 3),
+		[data, now],
 	);
 	const mainWall = walls[0];
 

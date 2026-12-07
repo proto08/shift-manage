@@ -3,6 +3,7 @@ import { useState } from "react";
 import * as v from "valibot";
 import { InputField } from "#/components/form-fields";
 import { onActivateKey } from "#/lib/a11y";
+import { errorMessage } from "#/lib/errors";
 import { useApp } from "#/lib/app-context";
 import { getWall, type Wall, yen } from "#/lib/domain";
 import { WallInputSchema } from "#/lib/schemas";
@@ -35,7 +36,7 @@ function WallForm({ wall }: { wall: Wall | null }) {
 				setUi({ selectedWallId: id });
 				toast("年収の壁を保存しました");
 			} catch (err) {
-				setError(err instanceof Error ? err.message : "保存に失敗しました");
+				setError(errorMessage(err, "保存に失敗しました"));
 			}
 		},
 	});
@@ -89,10 +90,14 @@ function WallForm({ wall }: { wall: Wall | null }) {
 					onClick={async () => {
 						if (!wall) return;
 						if (!confirm(`「${wall.name}」を削除しますか？`)) return;
-						await deleteWall({ data: { id: wall.id } });
-						await refresh();
-						setUi({ selectedWallId: undefined });
-						toast("年収の壁を削除しました");
+						try {
+							await deleteWall({ data: { id: wall.id } });
+							await refresh();
+							setUi({ selectedWallId: undefined });
+							toast("年収の壁を削除しました");
+						} catch (err) {
+							toast(errorMessage(err, "削除に失敗しました"));
+						}
 					}}
 				>
 					削除

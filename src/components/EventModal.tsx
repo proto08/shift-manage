@@ -1,5 +1,5 @@
 import { useForm, useStore } from "@tanstack/react-form";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as v from "valibot";
 import { InputField } from "#/components/form-fields";
 import { type EventDraft, useApp } from "#/lib/app-context";
@@ -22,6 +22,7 @@ import {
 } from "#/lib/domain";
 import { EventInputSchema } from "#/lib/schemas";
 import { deleteEvent, saveEvent } from "#/lib/server-data";
+import { errorMessage } from "#/lib/errors";
 
 type Values = {
 	kind: "shift" | "other";
@@ -155,7 +156,7 @@ function EventForm({
 				await refresh();
 				toast("予定を保存しました");
 			} catch (err) {
-				setError(err instanceof Error ? err.message : "保存に失敗しました");
+				setError(errorMessage(err, "保存に失敗しました"));
 			}
 		},
 	});
@@ -403,10 +404,14 @@ function EventForm({
 					onClick={async () => {
 						if (!draft?.id) return;
 						if (!confirm("この予定を削除しますか？")) return;
-						await deleteEvent({ data: { id: draft.id } });
-						closeEvent();
-						await refresh();
-						toast("予定を削除しました");
+						try {
+							await deleteEvent({ data: { id: draft.id } });
+							closeEvent();
+							await refresh();
+							toast("予定を削除しました");
+						} catch (err) {
+							toast(errorMessage(err, "削除に失敗しました"));
+						}
 					}}
 				>
 					削除
@@ -425,6 +430,39 @@ function EventForm({
 
 export function EventModal() {
 	const { eventModal, closeEvent } = useApp();
+	const card = useRef<HTMLDivElement>(null);
+	const open = eventModal !== null;
+
+	// Move focus into the dialog, keep Tab inside it, and give focus back on close.
+	useEffect(() => {
+		const el = card.current;
+		if (!open || !el) return;
+		const before = document.activeElement as HTMLElement | null;
+		const focusable = () =>
+			[
+				...el.querySelectorAll<HTMLElement>("button, input, select, textarea"),
+			].filter((x) => x.offsetParent !== null);
+		focusable()[0]?.focus();
+		const trap = (e: KeyboardEvent) => {
+			if (e.key !== "Tab") return;
+			const items = focusable();
+			const first = items[0];
+			const last = items.at(-1);
+			if (e.shiftKey && document.activeElement === first) {
+				e.preventDefault();
+				last?.focus();
+			} else if (!e.shiftKey && document.activeElement === last) {
+				e.preventDefault();
+				first?.focus();
+			}
+		};
+		el.addEventListener("keydown", trap);
+		return () => {
+			el.removeEventListener("keydown", trap);
+			before?.focus();
+		};
+	}, [open]);
+
 	return (
 		<div
 			id="event-modal"
@@ -432,10 +470,11 @@ export function EventModal() {
 			// oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- keeps the original modal markup
 			role="dialog"
 			aria-modal="true"
+			aria-labelledby="event-modal-title"
 		>
 			{/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- backdrop click only; Escape closes the modal (handled globally) */}
 			<div className="modal-backdrop" onClick={closeEvent} />
-			<div className="modal-card">
+			<div className="modal-card" ref={card}>
 				<div className="modal-header">
 					<h3 id="event-modal-title">
 						{eventModal?.draft?.id ? "予定を編集" : "予定を追加"}

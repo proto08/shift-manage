@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { RecCard } from "#/components/common";
 import { useApp } from "#/lib/app-context";
 import { fromDateInput, generateRecommendations } from "#/lib/domain";
@@ -10,10 +10,19 @@ export function Recommend() {
 	const [to, setTo] = useState(ui.recTo);
 	const [jobId, setJobId] = useState(ui.recJobId);
 
-	const f = fromDateInput(ui.recFrom);
-	const t = fromDateInput(ui.recTo);
-	const invalid = t < f;
-	const recs = invalid ? [] : generateRecommendations(data, f, t, ui.recJobId);
+	const invalid = fromDateInput(ui.recTo) < fromDateInput(ui.recFrom);
+	const recs = useMemo(
+		() =>
+			invalid
+				? []
+				: generateRecommendations(
+						data,
+						fromDateInput(ui.recFrom),
+						fromDateInput(ui.recTo),
+						ui.recJobId,
+					),
+		[data, invalid, ui.recFrom, ui.recTo, ui.recJobId],
+	);
 
 	return (
 		<section id="view-recommend" className="view">
