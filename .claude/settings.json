@@ -1,0 +1,27 @@
+{
+	"hooks": {
+		"PreToolUse": [
+			{
+				"matcher": "Read|Edit|Write|NotebookEdit|Grep|Glob|Bash",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "bun \"$CLAUDE_PROJECT_DIR/.claude/hooks/block-sensitive-files.ts\"",
+						"timeout": 10
+					}
+				]
+			}
+		]
+	},
+	"permissions": {
+		"deny": [
+			"Read(./.env)",
+			"Read(./.env.*)",
+			"Read(./.dev.vars)",
+			"Read(./lefthook.yml)",
+			"Read(./lefthook.yaml)",
+			"Read(./lefthook-local.yml)",
+			"Read(./.lefthook.yml)"
+		]
+	}
+}
