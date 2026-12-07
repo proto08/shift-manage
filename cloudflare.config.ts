@@ -9,7 +9,10 @@ export default defineConfig({
 		env: {
 			DB: bindings.d1({
 				name: "shift-manage",
-				id: "24aea874-b9b8-47dc-93a3-5c578e351d3f",
+				// Production sets D1_DATABASE_ID (the same value the migrations use);
+				// the fallback only names the local development database.
+				id:
+					process.env.D1_DATABASE_ID || "24aea874-b9b8-47dc-93a3-5c578e351d3f",
 			}),
 			BETTER_AUTH_URL: bindings.secret(),
 			BETTER_AUTH_SECRET: bindings.secret(),
