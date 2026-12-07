@@ -1,0 +1,23 @@
+{
+	"$schema": "./node_modules/oxlint/configuration_schema.json",
+	"plugins": ["typescript", "react", "jsx-a11y", "oxc", "unicorn"],
+	"categories": {
+		"correctness": "error",
+		"suspicious": "error"
+	},
+	"env": {
+		"browser": true,
+		"es2022": true
+	},
+	"ignorePatterns": [
+		"dist",
+		".cloudflare",
+		"node_modules",
+		"src/routeTree.gen.ts",
+		"drizzle"
+	],
+	"rules": {
+		"react/react-in-jsx-scope": "off",
+		"jsx-a11y/control-has-associated-label": "off"
+	}
+}
