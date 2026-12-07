@@ -1,203 +1,51 @@
-Welcome to your new TanStack Start app!
+# shift-manage
 
-# Getting Started
+シフトと収入（年収の壁）を管理する Web アプリ。TanStack Start を Cloudflare Workers + D1 で動かします。構成図は [docs/architecture.svg](docs/architecture.svg)。
 
-To run this application:
+## 必要なもの
 
-```bash
-bun install
-bun --bun run dev
-```
+- [Bun](https://bun.sh) 1.4 以降（npm は使わない）
+- Node.js 22 以降（`cf` CLI の実行に必要）
+- GitHub OAuth App（ログイン用）
 
-# Building For Production
+パッケージは `bunfig.toml` の設定で [Takumi Guard](https://shisho.dev/docs/ja/t/guard/quickstart/npm/) のレジストリから取得します。
 
-To build this application for production:
+## ローカルで動かす
 
-```bash
-bun --bun run build
-```
+1. `bun install`
+2. GitHub の Settings > Developer settings > OAuth Apps でアプリを作る。コールバック URL は `http://localhost:3000/api/auth/callback/github`
+3. プロジェクト直下に `.dev.vars` を作り、次の 4 つを設定する（コミットしない）
+   - `BETTER_AUTH_URL`（ローカルは `http://localhost:3000`）
+   - `BETTER_AUTH_SECRET`（32 文字以上のランダムな値）
+   - `GITHUB_CLIENT_ID`
+   - `GITHUB_CLIENT_SECRET`
+4. `bun run db:migrate:local`
+5. `bun run dev`
 
-## Styling
+## コマンド
 
-This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
+| コマンド              | 内容                                                |
+| --------------------- | --------------------------------------------------- |
+| `bun run check`       | oxfmt、oxlint、型チェック                           |
+| `bun run test`        | Vitest（`TZ=Asia/Tokyo` で実行）                    |
+| `bun run build`       | 本番ビルド                                          |
+| `bun run db:generate` | `src/db/schema.ts` の変更からマイグレーションを生成 |
 
-### Removing Tailwind CSS
+## デプロイ
 
-If you prefer not to use Tailwind CSS:
+`Deploy` ワークフローを main ブランチから手動で実行します。事前に次を用意してください。
 
-1. Remove the demo pages in `src/routes/demo/`
-2. Replace the Tailwind import in `src/styles.css` with your own styles
-3. Remove `tailwindcss()` from the plugins array in `vite.config.ts`
-4. Remove `@tailwindcss/vite` and `tailwindcss` from `package.json`
+- Cloudflare の D1 データベース
+- GitHub の `production` environment（承認者の設定を推奨）
+  - Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
+  - Variables: `D1_DATABASE_ID`（マイグレーションと Worker の両方がこの値を使う）
+- Worker の Secrets: `.dev.vars` と同じ 4 つ。`BETTER_AUTH_URL` は公開 URL と一致させる
+- 本番用 OAuth App のコールバック URL: `<公開URL>/api/auth/callback/github`
 
-## Linting & Formatting
+現状、GitHub アカウントを持つ人は誰でもログインできます。
 
-This project uses [oxlint](https://oxc.rs/docs/guide/usage/linter) for linting and [oxfmt](https://oxc.rs/docs/guide/usage/formatter) for formatting (TypeScript 7 for type checking). Scripts:
+## 依存の更新
 
-```bash
-bun run lint          # oxlint
-bun run format        # oxfmt (write)
-bun run format:check  # oxfmt --check
-bun run typecheck     # tsc --noEmit
-bun run check         # format:check + lint + typecheck
-```
-
-## Deploy to Cloudflare Workers
-
-This project uses the Cloudflare Vite plugin (configured in `vite.config.ts`) and `wrangler.jsonc`:
-
-1. Install Wrangler: `npm install -g wrangler`
-2. Authenticate: `wrangler login`
-3. Deploy: `npx wrangler deploy`
-
-For production env vars, run `wrangler secret put MY_VAR` for each secret listed in `.env.example`. Public (non-secret) vars go in `wrangler.jsonc` under `vars`.
-
-KV, D1, R2, and Durable Object bindings are configured in `wrangler.jsonc` — see https://developers.cloudflare.com/workers/wrangler/configuration/.
-
-## Routing
-
-This project uses [TanStack Router](https://tanstack.com/router) with file-based routing. Routes are managed as files in `src/routes`.
-
-### Adding A Route
-
-To add a new route to your application just add a new file in the `./src/routes` directory.
-
-TanStack will automatically generate the content of the route file for you.
-
-Now that you have two routes you can use a `Link` component to navigate between them.
-
-### Adding Links
-
-To use SPA (Single Page Application) navigation you will need to import the `Link` component from `@tanstack/react-router`.
-
-```tsx
-import { Link } from "@tanstack/react-router";
-```
-
-Then anywhere in your JSX you can use it like so:
-
-```tsx
-<Link to="/about">About</Link>
-```
-
-This will create a link that will navigate to the `/about` route.
-
-More information on the `Link` component can be found in the [Link documentation](https://tanstack.com/router/v1/docs/framework/react/api/router/linkComponent).
-
-### Using A Layout
-
-In the File Based Routing setup the layout is located in `src/routes/__root.tsx`. Anything you add to the root route will appear in all the routes. The route content will appear in the JSX where you render `{children}` in the `shellComponent`.
-
-Here is an example layout that includes a header:
-
-```tsx
-import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router";
-
-export const Route = createRootRoute({
-	head: () => ({
-		meta: [
-			{ charSet: "utf-8" },
-			{ name: "viewport", content: "width=device-width, initial-scale=1" },
-			{ title: "My App" },
-		],
-	}),
-	shellComponent: ({ children }) => (
-		<html lang="en">
-			<head>
-				<HeadContent />
-			</head>
-			<body>
-				<header>
-					<nav>
-						<Link to="/">Home</Link>
-						<Link to="/about">About</Link>
-					</nav>
-				</header>
-				{children}
-				<Scripts />
-			</body>
-		</html>
-	),
-});
-```
-
-More information on layouts can be found in the [Layouts documentation](https://tanstack.com/router/latest/docs/framework/react/guide/routing-concepts#layouts).
-
-## Server Functions
-
-TanStack Start provides server functions that allow you to write server-side code that seamlessly integrates with your client components.
-
-```tsx
-import { createServerFn } from "@tanstack/react-start";
-
-const getServerTime = createServerFn({
-	method: "GET",
-}).handler(async () => {
-	return new Date().toISOString();
-});
-
-// Use in a component
-function MyComponent() {
-	const [time, setTime] = useState("");
-
-	useEffect(() => {
-		getServerTime().then(setTime);
-	}, []);
-
-	return <div>Server time: {time}</div>;
-}
-```
-
-## API Routes
-
-You can create API routes by using the `server` property in your route definitions:
-
-```tsx
-import { createFileRoute } from "@tanstack/react-router";
-import { json } from "@tanstack/react-start";
-
-export const Route = createFileRoute("/api/hello")({
-	server: {
-		handlers: {
-			GET: () => json({ message: "Hello, World!" }),
-		},
-	},
-});
-```
-
-## Data Fetching
-
-There are multiple ways to fetch data in your application. You can use TanStack Query to fetch data from a server. But you can also use the `loader` functionality built into TanStack Router to load the data for a route before it's rendered.
-
-For example:
-
-```tsx
-import { createFileRoute } from "@tanstack/react-router";
-
-export const Route = createFileRoute("/people")({
-	loader: async () => {
-		const response = await fetch("https://swapi.dev/api/people");
-		return response.json();
-	},
-	component: PeopleComponent,
-});
-
-function PeopleComponent() {
-	const data = Route.useLoaderData();
-	return (
-		<ul>
-			{data.results.map((person) => (
-				<li key={person.name}>{person.name}</li>
-			))}
-		</ul>
-	);
-}
-```
-
-Loaders simplify your data fetching logic dramatically. Check out more information in the [Loader documentation](https://tanstack.com/router/latest/docs/framework/react/guide/data-loading#loader-parameters).
-
-# Learn More
-
-You can learn more about all of the offerings from TanStack in the [TanStack documentation](https://tanstack.com).
-
-For TanStack Start specific documentation, visit [TanStack Start](https://tanstack.com/start).
+- GitHub Actions はコミット SHA と `.github/workflows/actions.lock` で固定。変更したら `gh actions-lock` を実行する
+- Dependabot: Actions の major 以外は自動マージ、アプリの依存は PR を人がレビューする
+- 自動マージには、リポジトリ設定の「Allow auto-merge」と main の必須チェックが必要
