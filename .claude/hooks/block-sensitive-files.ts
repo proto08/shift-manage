@@ -32,10 +32,15 @@ const targets = fields
 
 const SEP = "[^A-Za-z0-9_.-]";
 const SENSITIVE = new RegExp(
-	`(^|${SEP})(\\.env(\\.[A-Za-z0-9_.-]+)?|\\.dev\\.vars|\\.?lefthook(-local)?\\.(ya?ml|json|toml))(${SEP}|$)`,
+	`(^|${SEP})(\\.env(\\.[A-Za-z0-9_.-]+)?|\\.dev\\.vars(\\.[A-Za-z0-9_.-]+)?|\\.?lefthook(-local)?\\.(ya?ml|json|toml))(${SEP}|$)`,
 );
 
-if (targets.some((t) => SENSITIVE.test(t))) {
+// Wildcards that would expand to one of those files, e.g. `.e*` or `.dev.*`.
+const SENSITIVE_GLOB = new RegExp(
+	`(^|${SEP})\\.(e|en|env|d|de|dev|dev\\.v[a-z]*)?\\.?[*?\\[]`,
+);
+
+if (targets.some((t) => SENSITIVE.test(t) || SENSITIVE_GLOB.test(t))) {
 	console.log(
 		JSON.stringify({
 			hookSpecificOutput: {
