@@ -1,0 +1,291 @@
+{
+ "name": "architecture",
+ "title": "shift-manage インフラ構成",
+ "subtitle": "TanStack Start を Cloudflare Worker + D1 で動かし、GitHub でログインする構成",
+ "width": 1700,
+ "height": 700,
+ "groups": [
+  {
+   "label": "Cloudflare",
+   "x": 190,
+   "y": 120,
+   "w": 560,
+   "h": 520,
+   "color": "#F6821F",
+   "logo": true
+  }
+ ],
+ "nodes": [
+  {
+   "id": "user",
+   "icon": "user",
+   "color": "#232F3E",
+   "x": 50,
+   "y": 340,
+   "label": "ユーザー",
+   "sub": [
+    "ブラウザ"
+   ]
+  },
+  {
+   "id": "worker",
+   "icon": "workers",
+   "x": 270,
+   "y": 340,
+   "label": "shift-manage",
+   "sub": [
+    "Worker (TanStack Start)",
+    "SSR / server functions",
+    "Better Auth"
+   ]
+  },
+  {
+   "id": "secrets",
+   "icon": "secrets-store",
+   "color": "#DD344C",
+   "x": 570,
+   "y": 250,
+   "label": "Worker secrets",
+   "sub": [
+    "bindings.secret()"
+   ]
+  },
+  {
+   "id": "d1",
+   "icon": "d1",
+   "x": 570,
+   "y": 480,
+   "label": "D1",
+   "sub": [
+    "shift-manage",
+    "SQLite / Drizzle"
+   ]
+  },
+  {
+   "id": "gh",
+   "icon": "github",
+   "x": 830,
+   "y": 340,
+   "label": "GitHub OAuth"
+  },
+  {
+   "id": "actions",
+   "icon": "github-actions",
+   "x": 950,
+   "y": 200,
+   "label": "GitHub Actions",
+   "sub": [
+    "ci.yml / deploy.yml",
+    "SHA ピン留め"
+   ]
+  },
+  {
+   "id": "dependabot",
+   "icon": "dependabot",
+   "x": 1130,
+   "y": 100,
+   "label": "Dependabot",
+   "sub": [
+    "Actions を週次更新",
+    "major 以外は自動マージ"
+   ]
+  },
+  {
+   "id": "takumi",
+   "icon": "takumi-guard",
+   "x": 1130,
+   "y": 300,
+   "label": "Takumi Guard",
+   "sub": [
+    "npm.flatt.tech",
+    "悪意あるパッケージを遮断"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "user",
+   "to": "worker",
+   "label": "HTTPS",
+   "step": 1
+  },
+  {
+   "from": "worker",
+   "to": "gh",
+   "both": true,
+   "label": "GitHub OAuth",
+   "step": 2
+  },
+  {
+   "from": "worker",
+   "fromSide": "r",
+   "to": "d1",
+   "toSide": "l",
+   "via": [
+    [
+     375,
+     388
+    ],
+    [
+     375,
+     508
+    ]
+   ],
+   "label": "Drizzle (binding: DB)",
+   "step": 3,
+   "badgeAt": [
+    375,
+    450
+   ],
+   "fromAt": [
+    1,
+    0.85
+   ]
+  },
+  {
+   "from": "secrets",
+   "fromSide": "l",
+   "to": "worker",
+   "toSide": "t",
+   "toAt": [
+    0.8,
+    0
+   ],
+   "via": [
+    [
+     315,
+     278
+    ]
+   ],
+   "dashed": true,
+   "label": "実行時に注入",
+   "step": 4
+  },
+  {
+   "from": "actions",
+   "fromSide": "l",
+   "fromAt": [
+    0,
+    0.3
+   ],
+   "to": "worker",
+   "toSide": "t",
+   "toAt": [
+    0.25,
+    0
+   ],
+   "via": [
+    [
+     284,
+     217
+    ]
+   ],
+   "dashed": true,
+   "label": "cf deploy",
+   "step": 5,
+   "badgeAt": [
+    925,
+    196
+   ]
+  },
+  {
+   "from": "actions",
+   "fromSide": "l",
+   "fromAt": [
+    0,
+    0.8
+   ],
+   "to": "d1",
+   "toSide": "r",
+   "via": [
+    [
+     930,
+     245
+    ],
+    [
+     930,
+     508
+    ]
+   ],
+   "dashed": true,
+   "label": "D1 migrations apply",
+   "step": 6,
+   "badgeAt": [
+    912,
+    262
+   ]
+  },
+  {
+   "from": "dependabot",
+   "fromSide": "l",
+   "to": "actions",
+   "toSide": "t",
+   "via": [
+    [
+     978,
+     128
+    ]
+   ],
+   "dashed": true,
+   "label": "更新 PR",
+   "step": 7
+  },
+  {
+   "from": "actions",
+   "fromSide": "r",
+   "to": "takumi",
+   "toSide": "l",
+   "via": [
+    [
+     1068,
+     228
+    ],
+    [
+     1068,
+     328
+    ]
+   ],
+   "label": "bun install",
+   "step": 8
+  }
+ ],
+ "legend": {
+  "x": 1330,
+  "steps": [
+   [
+    1,
+    "ブラウザからアクセス|HTTPS で Worker が SSR。未ログインは /login へ"
+   ],
+   [
+    2,
+    "GitHub OAuth でログイン|Better Auth が処理 (/api/auth/*)"
+   ],
+   [
+    3,
+    "データの読み書き|Drizzle ORM 経由で D1 (binding: DB)"
+   ],
+   [
+    4,
+    "シークレットを注入|AUTH / GitHub キーを実行時に Worker へ"
+   ],
+   [
+    5,
+    "アプリをデプロイ|GitHub Actions が cf deploy (手動)"
+   ],
+   [
+    6,
+    "DB マイグレーション|デプロイ前に D1 へ migrations apply"
+   ],
+   [
+    7,
+    "Actions を更新|Dependabot の PR。major 以外は auto-merge"
+   ],
+   [
+    8,
+    "依存を取得|bunfig.toml のレジストリ経由で Takumi Guard"
+   ]
+  ],
+  "solid": "アプリの通信・処理",
+  "dashed": "デプロイ・設定・更新"
+ }
+}
