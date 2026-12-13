@@ -22,22 +22,14 @@
    "color": "#232F3E",
    "x": 50,
    "y": 340,
-   "label": "ユーザー",
-   "sub": [
-    "ブラウザ"
-   ]
+   "label": "ユーザー"
   },
   {
    "id": "worker",
    "icon": "workers",
    "x": 270,
    "y": 340,
-   "label": "shift-manage",
-   "sub": [
-    "Worker (TanStack Start)",
-    "SSR / server functions",
-    "Better Auth"
-   ]
+   "label": "Worker"
   },
   {
    "id": "secrets",
@@ -45,21 +37,14 @@
    "color": "#DD344C",
    "x": 570,
    "y": 250,
-   "label": "Worker secrets",
-   "sub": [
-    "bindings.secret()"
-   ]
+   "label": "Worker secrets"
   },
   {
    "id": "d1",
    "icon": "d1",
    "x": 570,
    "y": 480,
-   "label": "D1",
-   "sub": [
-    "shift-manage",
-    "SQLite / Drizzle"
-   ]
+   "label": "D1"
   },
   {
    "id": "gh",
@@ -73,33 +58,21 @@
    "icon": "github-actions",
    "x": 950,
    "y": 200,
-   "label": "GitHub Actions",
-   "sub": [
-    "ci.yml / deploy.yml",
-    "SHA ピン留め"
-   ]
+   "label": "GitHub Actions"
   },
   {
    "id": "dependabot",
    "icon": "dependabot",
    "x": 1130,
    "y": 100,
-   "label": "Dependabot",
-   "sub": [
-    "Actions を週次更新",
-    "major 以外は自動マージ"
-   ]
+   "label": "Dependabot"
   },
   {
    "id": "takumi",
    "icon": "takumi-guard",
    "x": 1130,
    "y": 300,
-   "label": "Takumi Guard",
-   "sub": [
-    "npm.flatt.tech",
-    "悪意あるパッケージを遮断"
-   ]
+   "label": "Takumi Guard"
   }
  ],
  "edges": [
