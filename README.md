@@ -33,7 +33,7 @@
 
 ## デプロイ
 
-`Deploy` ワークフローを main ブランチから手動で実行します。事前に次を用意してください。
+main に push すると `Deploy` ワークフローが自動で実行されます（Actions タブから手動でも実行できます）。事前に次を用意してください。
 
 - Cloudflare の D1 データベース
 - GitHub の `production` environment（承認者の設定を推奨）

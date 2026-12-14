@@ -1,8 +1,9 @@
 name: Deploy
 
-# Manual for now: run it from the Actions tab once the production D1 exists
-# and the secrets/variables below are set.
+# Runs on every push to main, and can be started by hand from the Actions tab.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
