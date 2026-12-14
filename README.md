@@ -44,6 +44,8 @@
 
 現状、GitHub アカウントを持つ人は誰でもログインできます。
 
+ログイン情報として保存するのは GitHub の ID とユーザー名だけです。メールアドレスは要求せず、IP アドレス、ブラウザ情報、アクセストークンも保存しません。
+
 ## 依存の更新
 
 - GitHub Actions はコミット SHA と `.github/workflows/actions.lock` で固定。変更したら `gh actions-lock` を実行する

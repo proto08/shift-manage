@@ -27,20 +27,14 @@ async function requireUser() {
 	return session.user;
 }
 
-export type SessionUser = { id: string; email: string; name: string };
+export type SessionUser = { id: string; name: string };
 
 export const getSessionUser = createServerFn({ method: "GET" }).handler(
 	async (): Promise<SessionUser | null> => {
 		const session = await createAuth().api.getSession({
 			headers: getRequestHeaders(),
 		});
-		return session
-			? {
-					id: session.user.id,
-					email: session.user.email,
-					name: session.user.name,
-				}
-			: null;
+		return session ? { id: session.user.id, name: session.user.name } : null;
 	},
 );
 
@@ -48,7 +42,7 @@ export const loadAll = createServerFn({ method: "GET" }).handler(
 	async (): Promise<{ user: SessionUser; data: UserData }> => {
 		const user = await requireUser();
 		return {
-			user: { id: user.id, email: user.email, name: user.name },
+			user: { id: user.id, name: user.name },
 			data: await loadUserData(getDb(), user.id),
 		};
 	},

@@ -55,7 +55,7 @@ export function AppShell() {
 						<div>
 							<div className="sidebar-title">シフト管理</div>
 							<div className="sidebar-user" id="sidebar-user">
-								{user.email}
+								{user.name}
 							</div>
 						</div>
 					</div>

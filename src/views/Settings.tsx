@@ -183,7 +183,7 @@ export function Settings() {
 					<div className="account-box">
 						<div>
 							<div className="muted small-text">ログイン中</div>
-							<div id="settings-email">{user.email}</div>
+							<div id="settings-user">{user.name}</div>
 						</div>
 						<p className="muted small-text">
 							データは Cloudflare D1 にアカウントごとに保存されます。ログインは
