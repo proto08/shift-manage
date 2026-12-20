@@ -44,7 +44,9 @@ main に push すると `Deploy` ワークフローが自動で実行されま�
 
 現状、GitHub アカウントを持つ人は誰でもログインできます。
 
-ログイン情報として保存するのは GitHub の ID とユーザー名だけです。メールアドレスは要求せず、IP アドレス、ブラウザ情報、アクセストークンも保存しません。
+ログイン情報として保存するのは GitHub の ID とユーザー名だけです。メールアドレスは要求せず、IP アドレス、ブラウザ情報、アクセストークンもアプリのデータベースには保存しません。
+
+運用のため、Cloudflare の Workers Logs と Issues（エラー検出）を有効にしています（`cloudflare.config.ts` の `observability`）。リクエストのログには IP アドレスなどが含まれ、7 日間 Cloudflare 側に残ります。ログは `cf observability tail --worker shift-manage` で流せます。
 
 ## 依存の更新
 
