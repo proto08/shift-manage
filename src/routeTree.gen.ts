@@ -17,7 +17,6 @@ import { Route as AppIncomeRouteImport } from './routes/_app/income'
 import { Route as AppJobsRouteImport } from './routes/_app/jobs'
 import { Route as AppRecommendRouteImport } from './routes/_app/recommend'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
-import { Route as ApiDebugErrorRouteImport } from './routes/api/debug-error'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
 const AppRoute = AppRouteImport.update({
@@ -59,11 +58,6 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AppRoute,
 } as any)
-const ApiDebugErrorRoute = ApiDebugErrorRouteImport.update({
-  id: '/api/debug-error',
-  path: '/api/debug-error',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -78,7 +72,6 @@ export interface FileRoutesByFullPath {
   '/jobs': typeof AppJobsRoute
   '/recommend': typeof AppRecommendRoute
   '/settings': typeof AppSettingsRoute
-  '/api/debug-error': typeof ApiDebugErrorRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesByTo {
@@ -88,7 +81,6 @@ export interface FileRoutesByTo {
   '/jobs': typeof AppJobsRoute
   '/recommend': typeof AppRecommendRoute
   '/settings': typeof AppSettingsRoute
-  '/api/debug-error': typeof ApiDebugErrorRoute
   '/': typeof AppIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
@@ -101,7 +93,6 @@ export interface FileRoutesById {
   '/_app/jobs': typeof AppJobsRoute
   '/_app/recommend': typeof AppRecommendRoute
   '/_app/settings': typeof AppSettingsRoute
-  '/api/debug-error': typeof ApiDebugErrorRoute
   '/_app/': typeof AppIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
@@ -115,7 +106,6 @@ export interface FileRouteTypes {
     | '/jobs'
     | '/recommend'
     | '/settings'
-    | '/api/debug-error'
     | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -125,7 +115,6 @@ export interface FileRouteTypes {
     | '/jobs'
     | '/recommend'
     | '/settings'
-    | '/api/debug-error'
     | '/'
     | '/api/auth/$'
   id:
@@ -137,7 +126,6 @@ export interface FileRouteTypes {
     | '/_app/jobs'
     | '/_app/recommend'
     | '/_app/settings'
-    | '/api/debug-error'
     | '/_app/'
     | '/api/auth/$'
   fileRoutesById: FileRoutesById
@@ -145,7 +133,6 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   LoginRoute: typeof LoginRoute
-  ApiDebugErrorRoute: typeof ApiDebugErrorRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
@@ -207,13 +194,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
     }
-    '/api/debug-error': {
-      id: '/api/debug-error'
-      path: '/api/debug-error'
-      fullPath: '/api/debug-error'
-      preLoaderRoute: typeof ApiDebugErrorRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -247,7 +227,6 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   LoginRoute: LoginRoute,
-  ApiDebugErrorRoute: ApiDebugErrorRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport
