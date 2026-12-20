@@ -19,5 +19,12 @@ export default defineConfig({
 			GITHUB_CLIENT_ID: bindings.secret(),
 			GITHUB_CLIENT_SECRET: bindings.secret(),
 		},
+		observability: {
+			// Per-request logs, errors and console output, searchable for 7 days.
+			logs: { enabled: true },
+			// Groups recurring failures (uncaught exceptions, 5xx) into issues.
+			issues: { enabled: true },
+			redactQueryString: true,
+		},
 	},
 });
