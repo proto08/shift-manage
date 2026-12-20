@@ -33,14 +33,7 @@
 
 ## デプロイ
 
-main に push すると `Deploy` ワークフローが自動で実行されます（Actions タブから手動でも実行できます）。事前に次を用意してください。
-
-- Cloudflare の D1 データベース
-- GitHub の `production` environment（承認者の設定を推奨）
-  - Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
-  - Variables: `D1_DATABASE_ID`（マイグレーションと Worker の両方がこの値を使う）
-- Worker の Secrets: `.dev.vars` と同じ 4 つ。`BETTER_AUTH_URL` は公開 URL と一致させる
-- 本番用 OAuth App のコールバック URL: `<公開URL>/api/auth/callback/github`
+main に push すると `Deploy` ワークフローが自動で実行されます（Actions タブから手動でも実行できます）。D1 データベースは名前（`shift-manage`）で探し、なければ作ります。手作業が要るのは、トークンと GitHub の設定、OAuth App だけです。手順と、コードで再現できるものの一覧は [docs/deploy.md](docs/deploy.md) にあります。
 
 現状、GitHub アカウントを持つ人は誰でもログインできます。
 
