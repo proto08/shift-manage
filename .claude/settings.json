@@ -11,9 +11,38 @@
 					}
 				]
 			}
+		],
+		"PostToolUse": [
+			{
+				"matcher": "Edit|Write|NotebookEdit",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "bun \"$CLAUDE_PROJECT_DIR/.claude/hooks/format.ts\"",
+						"timeout": 30
+					}
+				]
+			}
 		]
 	},
 	"permissions": {
+		"allow": [
+			"Bash(bun run check:*)",
+			"Bash(bun run test:*)",
+			"Bash(bun run build:*)",
+			"Bash(bun run typecheck:*)",
+			"Bash(bun run lint:*)",
+			"Bash(bun run format:*)",
+			"Bash(git status:*)",
+			"Bash(git diff:*)",
+			"Bash(git log:*)",
+			"Bash(git fetch:*)",
+			"Bash(gh pr view:*)",
+			"Bash(gh pr diff:*)",
+			"Bash(gh pr checks:*)",
+			"Bash(gh run list:*)",
+			"Bash(gh run view:*)"
+		],
 		"deny": [
 			"Read(./.env)",
 			"Read(./.env.*)",

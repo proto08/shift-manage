@@ -1,3 +1,13 @@
 # Changed lock entries are the code that will run in CI: require review.
 /.github/workflows/actions.lock @proto08
 /.github/workflows/ @proto08
+
+# Changes here affect who can sign in, what is stored, or what runs in production.
+/src/lib/auth.ts @proto08
+/src/routes/api/auth/ @proto08
+/src/db/ @proto08
+/drizzle/ @proto08
+/cloudflare.config.ts @proto08
+# The harness itself: hooks, permissions, commands.
+/.claude/ @proto08
+/CLAUDE.md @proto08
